@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uma Carta para o Meu Príncipe</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Great+Vibes&family=IM+Fell+English:ital@1&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cream: #fdf6ec;
+    --parchment: #f0e6d0;
+    --old-paper: #e8d5b0;
+    --ink: #2c1810;
+    --faded-ink: #5c3d2e;
+    --rose: #c4677a;
+    --rose-pale: #e8a0ae;
+    --gold: #b8962e;
+    --gold-light: #d4af6a;
+    --shadow: rgba(44, 24, 16, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a0f08;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Night sky background */
+  .night-sky {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 20%, #1f0e2e 0%, #0d0608 50%, #0a0505 100%);
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .stars-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--min-op, 0.2); transform: scale(1); }
+    50% { opacity: var(--max-op, 1); transform: scale(1.3); }
+  }
+
+  .moon {
+    position: absolute;
+    top: 6vh;
+    right: 12vw;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #fff9e8, #f5e6b0 40%, #dcc878);
+    box-shadow: 0 0 40px 15px rgba(220, 200, 120, 0.3), 0 0 80px 30px rgba(220, 200, 120, 0.12);
+    animation: moonGlow 6s ease-in-out infinite;
+  }
+
+  @keyframes moonGlow {
+    0%, 100% { box-shadow: 0 0 40px 15px rgba(220,200,120,0.3), 0 0 80px 30px rgba(220,200,120,0.12); }
+    50% { box-shadow: 0 0 55px 22px rgba(220,200,120,0.45), 0 0 100px 50px rgba(220,200,120,0.18); }
+  }
+
+  /* Floating petals */
+  .petal {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    font-size: 14px;
+    opacity: 0;
+    animation: petalFall linear infinite;
+    animation-delay: var(--delay);
+    animation-duration: var(--dur);
+  }
+
+  @keyframes petalFall {
+    0% { transform: translateX(0) rotate(0deg); opacity: 0; top: -5%; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.4; }
+    100% { transform: translateX(var(--drift)) rotate(720deg); opacity: 0; top: 105%; }
+  }
+
+  /* Intro screen */
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #0d0608;
+    transition: opacity 1.5s ease, visibility 1.5s ease;
+  }
+
+  #intro.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .intro-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    color: var(--gold-light);
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 2s ease forwards 0.5s;
+    text-shadow: 0 0 30px rgba(212,175,106,0.6);
+    padding: 0 2rem;
+  }
+
+  .intro-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--rose-pale);
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    margin-top: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 2s ease forwards 1.2s;
+    letter-spacing: 0.15em;
+  }
+
+  .open-btn {
+    margin-top: 3rem;
+    padding: 1rem 2.8rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    opacity: 0;
+    animation: fadeUp 2s ease forwards 2s;
+    transition: background 0.4s, color 0.4s, box-shadow 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .open-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+
+  .open-btn:hover::before { transform: scaleX(1); }
+  .open-btn:hover { color: #1a0f08; box-shadow: 0 0 25px rgba(184,150,46,0.4); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Letter container */
+  #letter-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 780px;
+    padding: 4vh 2rem 8vh;
+    opacity: 0;
+    transition: opacity 1.5s ease 0.5s;
+  }
+
+  #letter-container.visible { opacity: 1; }
+
+  /* The actual letter/scroll */
+  .scroll-wrapper {
+    position: relative;
+  }
+
+  .scroll-top, .scroll-bottom {
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(to bottom, #c8a45e, #b8962e, #a07520);
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scroll-bottom {
+    background: linear-gradient(to top, #c8a45e, #b8962e, #a07520);
+    margin-top: -2px;
+  }
+
+  .scroll-rod {
+    width: calc(100% + 40px);
+    height: 30px;
+    background: linear-gradient(to bottom, #e0be78, #c8a45e, #a07520, #c8a45e, #e0be78);
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.6), inset 0 1px 3px rgba(255,255,255,0.3);
+    position: absolute;
+  }
+
+  .letter-paper {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 31px,
+        rgba(180, 150, 100, 0.15) 31px,
+        rgba(180, 150, 100, 0.15) 32px
+      ),
+      linear-gradient(160deg, #fdf6ec 0%, #f5e8d0 30%, #f0e0c0 60%, #eeddb8 100%);
+    padding: 3.5rem 4rem;
+    position: relative;
+    box-shadow: inset 0 0 60px rgba(180,140,80,0.25), 0 10px 40px rgba(0,0,0,0.4);
+    min-height: 200px;
+  }
+
+  /* Paper texture overlay */
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  /* Decorative corner flourishes */
+  .corner {
+    position: absolute;
+    font-size: 2rem;
+    color: var(--gold);
+    opacity: 0.5;
+    line-height: 1;
+  }
+  .corner.tl { top: 1rem; left: 1.2rem; }
+  .corner.tr { top: 1rem; right: 1.2rem; transform: scaleX(-1); }
+  .corner.bl { bottom: 1rem; left: 1.2rem; transform: scaleY(-1); }
+  .corner.br { bottom: 1rem; right: 1.2rem; transform: scale(-1); }
+
+  /* Wax seal */
+  .wax-seal {
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle at 40% 35%, #e05070, #c4304a, #8b1a2e);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 4px 15px rgba(140,30,50,0.6), inset 0 1px 3px rgba(255,255,255,0.2);
+    margin: 0 auto;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: sealPulse 3s ease-in-out infinite;
+  }
+
+  .wax-seal:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 25px rgba(196, 48, 74, 0.8), inset 0 1px 3px rgba(255,255,255,0.2);
+  }
+
+  @keyframes sealPulse {
+    0%, 100% { box-shadow: 0 4px 15px rgba(140,30,50,0.6), inset 0 1px 3px rgba(255,255,255,0.2); }
+    50% { box-shadow: 0 4px 25px rgba(196, 103, 122, 0.8), inset 0 1px 3px rgba(255,255,255,0.2); }
+  }
+
+  .seal-wrapper {
+    text-align: center;
+    padding: 1.5rem 0;
+    background: linear-gradient(to bottom, #f0e0c0, #eeddb8);
+    position: relative;
+  }
+
+  .seal-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.75rem;
+    color: var(--faded-ink);
+    letter-spacing: 0.2em;
+    margin-top: 0.6rem;
+    opacity: 0.8;
+  }
+
+  /* Letter typography */
+  .letter-kingdom {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: var(--faded-ink);
+    text-align: center;
+    letter-spacing: 0.12em;
+    margin-bottom: 2.2rem;
+    opacity: 0.8;
+  }
+
+  .letter-salutation {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2rem, 6vw, 3rem);
+    color: var(--rose);
+    margin-bottom: 1.8rem;
+    display: block;
+    line-height: 1.2;
+  }
+
+  .letter-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 2.5vw, 1.15rem);
+    line-height: 2;
+    color: var(--ink);
+    position: relative;
+  }
+
+  .letter-p {
+    margin-bottom: 1.4em;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .letter-p.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Special emphasis words */
+  .em-rose {
+    color: var(--rose);
+    font-style: italic;
+  }
+
+  .em-gold {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .letter-closing {
+    margin-top: 2.5rem;
+    text-align: right;
+  }
+
+  .closing-phrase {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--faded-ink);
+    display: block;
+    margin-bottom: 1rem;
+    opacity: 0;
+    transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+    transform: translateY(8px);
+  }
+
+  .closing-signature {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    color: var(--rose);
+    display: block;
+    line-height: 1.2;
+    opacity: 0;
+    transition: opacity 0.8s ease 0.6s, transform 0.8s ease 0.6s;
+    transform: translateY(8px);
+  }
+
+  .closing-phrase.revealed, .closing-signature.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Divider */
+  .divider {
+    text-align: center;
+    color: var(--gold);
+    font-size: 1.2rem;
+    letter-spacing: 0.5em;
+    margin: 1.5rem 0;
+    opacity: 0.5;
+  }
+
+  /* Hearts that float on click */
+  .floating-heart {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.5rem;
+    animation: heartFloat 2s ease forwards;
+    z-index: 999;
+  }
+
+  @keyframes heartFloat {
+    0% { transform: translateY(0) scale(0.5); opacity: 1; }
+    100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
+  }
+
+  /* Music note decoration */
+  .music-note {
+    position: fixed;
+    pointer-events: none;
+    color: var(--gold);
+    font-size: 1.2rem;
+    opacity: 0;
+    animation: noteFloat 4s ease forwards;
+    z-index: 2;
+  }
+
+  @keyframes noteFloat {
+    0% { opacity: 0; transform: translateY(0) rotate(-15deg); }
+    20% { opacity: 0.7; }
+    100% { opacity: 0; transform: translateY(-200px) rotate(15deg); }
+  }
+
+  /* Scroll progress indicator */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--rose), var(--gold));
+    z-index: 200;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px rgba(196, 103, 122, 0.6);
+  }
+
+  /* Final message */
+  .final-message {
+    text-align: center;
+    padding: 3rem 2rem;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+
+  .final-message.revealed { opacity: 1; }
+
+  .final-msg-text {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    color: var(--gold-light);
+    text-shadow: 0 0 30px rgba(212,175,106,0.5);
+    line-height: 1.4;
+  }
+
+  .final-msg-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--rose-pale);
+    font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+    margin-top: 1rem;
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 600px) {
+    .letter-paper {
+      padding: 2.5rem 1.8rem;
+    }
+    .letter-body { line-height: 1.9; }
+  }
+
+  /* Sparkle cursor trail */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: sparkleAnim 0.8s ease forwards;
+  }
+
+  @keyframes sparkleAnim {
+    0% { transform: scale(1); opacity: 0.9; }
+    100% { transform: scale(0) translateY(-20px); opacity: 0; }
+  }
+
+  .letter-initial {
+    float: left;
+    font-family: 'Great Vibes', cursive;
+    font-size: 4.5rem;
+    line-height: 0.8;
+    color: var(--rose);
+    margin-right: 0.1em;
+    margin-top: 0.05em;
+    text-shadow: 2px 2px 0 rgba(196,103,122,0.2);
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<!-- Night sky -->
+<div class="night-sky" id="sky">
+  <div class="moon"></div>
+  <div class="stars-layer" id="starsLayer"></div>
+</div>
+
+<!-- Falling petals -->
+<div id="petalsLayer"></div>
+
+<!-- Intro screen -->
+<div id="intro">
+  <p class="intro-title">Para o Meu Príncipe</p>
+  <p class="intro-sub">✦ uma carta escrita com o coração ✦</p>
+  <button class="open-btn" id="openBtn">Abrir a Carta ♡</button>
+</div>
+
+<!-- Letter -->
+<div id="letter-container">
+  <div class="scroll-wrapper">
+    <!-- Top rod -->
+    <div class="scroll-top">
+      <div class="scroll-rod"></div>
+    </div>
+
+    <!-- Wax seal (closed state) -->
+    <div class="seal-wrapper" id="sealWrapper">
+      <div class="wax-seal" id="waxSeal" title="Clique para abrir">♡</div>
+      <p class="seal-text">toque no selo para abrir</p>
+    </div>
+
+    <!-- Letter content (hidden until seal is clicked) -->
+    <div class="letter-paper" id="letterPaper" style="display:none;">
+      <div class="corner tl">✦</div>
+      <div class="corner tr">✦</div>
+      <div class="corner bl">✦</div>
+      <div class="corner br">✦</div>
+
+      <p class="letter-kingdom">Para alguém de um reino tão distante...</p>
+      <div class="divider">· · ✦ · ·</div>
+
+      <span class="letter-salutation">Querido príncipe,</span>
+
+      <div class="letter-body" id="letterBody">
+
+        <p class="letter-p" id="p1">
+          <span class="letter-initial">A</span>s cartas de amor muitas das vezes costumam ser longas, cheias e bem elaboradas, mas muitas das vezes não são escritas com o coração. Através dessa carta quero poder fazer <span class="em-rose">você sentir um pedacinho do meu amor</span>, de uma forma sutil e transparente.
+        </p>
+
+        <p class="letter-p" id="p2">
+          Desde a primeira vez que eu olhei nos <span class="em-rose">seus olhos</span>, senti um desejo de te conhecer mais, de desvendar os seus mistérios, saber dos seus gostos e poder ficar ao seu lado. Querer viver as mais belas aventuras, ter as conversas mais bobas e poder admirar o quão bela a vida é.
+        </p>
+
+        <p class="letter-p" id="p3">
+          Sempre te admirei de longe, vendo <span class="em-gold">sua sabedoria</span> e aprendendo com você, mesmo sem me ensinar de perto. Vejo a sua forma profunda de pensar, sua sede de conhecimento e a sua forma em querer proteger aqueles que mais ama. Vejo seus medos, suas angústias, consigo ver o mais fundo poço que existe em seu coração, mas além de tudo isso, você exala <span class="em-rose">beleza interior</span> e um cheiro suave de felicidade por onde passa.
+        </p>
+
+        <div class="divider" style="opacity:0.35; font-size:0.9rem;">· · ♡ · ·</div>
+
+        <p class="letter-p" id="p4">
+          O <span class="em-rose">brilho dos seus olhos</span> me fascina, o abismo e a graça que existe em seu olhar me fazem delirar todas as noites. As ondas dos seus cabelos me chamam para que meus dedos percorram neles e nunca solte. Seu toque suave em meu rosto faz com que meu coração descanse e seus beijos... Seus lábios tocando nos meus são como <span class="em-gold">um campo verdejante e um céu azulado</span>, com conjuntos de nuvens de todas as formas.
+        </p>
+
+        <p class="letter-p" id="p5">
+          Digo a mim mesma, todas as noites perto de minha janela, conversando com a lua e dizendo: <em class="em-rose">"eu estou apaixonada por ele!"</em>
+        </p>
+
+        <p class="letter-p" id="p6">
+          Minha mente pode me enganar, porém <span class="em-gold">meu coração não</span>. Te escolho todas as manhãs e em todas as vidas. Meu coração palpita enquanto trocamos olhares e fala em silêncio o quanto que eu te amo e o quanto te desejo por toda a vida.
+        </p>
+
+        <p class="letter-p" id="p7">
+          Fugiria desse castelo sem pensar nas consequências, apenas para poder te ver, nem que fosse por um minuto ou uma noite. <span class="em-rose">Preciso de você</span>, necessito do seu calor, preciso ouvir a sua voz me chamando de <em class="em-gold">"minha querida"</em>, preciso que você seja meu...
+        </p>
+
+        <div class="divider" style="opacity:0.35; font-size:0.9rem;">· · ♡ · ·</div>
+
+        <p class="letter-p" id="p8">
+          Encerro esta carta, pedindo — ou talvez <em>implorando</em>: <span class="em-rose">não me deixe, querido príncipe.</span> Não me abandone neste mundo tão desalento. Prometo te dar meu amor mais profundo, mais puro e sincero, quando nos reencontrarmos.
+        </p>
+
+        <div class="letter-closing" id="letterClosing">
+          <span class="closing-phrase">Com todo o carinho do meu coração,</span>
+          <span class="closing-signature">A Princesa ♡</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom rod -->
+    <div class="scroll-bottom" style="display:none" id="scrollBottom">
+      <div class="scroll-rod"></div>
+    </div>
+  </div>
+
+  <!-- Final message -->
+  <div class="final-message" id="finalMessage">
+    <p class="final-msg-text">Te amo, nenê pinceso ♡</p>
+    <p class="final-msg-sub">agora e em todas as vidas que virão...</p>
+  </div>
+</div>
+
+<script>
+// ── Stars ──────────────────────────────────────
+const starsLayer = document.getElementById('starsLayer');
+for (let i = 0; i < 200; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    top:${Math.random()*100}%; left:${Math.random()*100}%;
+    --d:${2+Math.random()*4}s;
+    --delay:${Math.random()*5}s;
+    --min-op:${0.1+Math.random()*0.3};
+    --max-op:${0.6+Math.random()*0.4};
+  `;
+  starsLayer.appendChild(s);
+}
+
+// ── Petals ─────────────────────────────────────
+const petals = ['🌸','🌹','✿','❀','🌺'];
+const petalsLayer = document.getElementById('petalsLayer');
+function createPetal() {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = petals[Math.floor(Math.random()*petals.length)];
+  p.style.cssText = `
+    left:${Math.random()*100}%;
+    --delay:${Math.random()*8}s;
+    --dur:${6+Math.random()*8}s;
+    --drift:${(Math.random()-0.5)*200}px;
+  `;
+  petalsLayer.appendChild(p);
+  setTimeout(() => p.remove(), 16000);
+}
+setInterval(createPetal, 900);
+
+// ── Sparkle cursor ─────────────────────────────
+const sparkleColors = ['#e8a0ae','#d4af6a','#c4677a','#f5e8d0','#b8962e'];
+let lastSparkle = 0;
+document.addEventListener('mousemove', e => {
+  const now = Date.now();
+  if (now - lastSparkle < 60) return;
+  lastSparkle = now;
+  const sp = document.createElement('div');
+  sp.className = 'sparkle';
+  sp.style.cssText = `
+    left:${e.clientX}px; top:${e.clientY}px;
+    background:${sparkleColors[Math.floor(Math.random()*sparkleColors.length)]};
+  `;
+  document.body.appendChild(sp);
+  setTimeout(() => sp.remove(), 800);
+});
+
+// ── Floating hearts on click ───────────────────
+const heartEmojis = ['♡','♥','💕','💗','💖','🌹'];
+document.addEventListener('click', e => {
+  if (e.target.id === 'openBtn' || e.target.id === 'waxSeal') return;
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'floating-heart';
+      h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+      h.style.cssText = `left:${e.clientX + (Math.random()-0.5)*40}px; top:${e.clientY}px;`;
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 2000);
+    }, i * 100);
+  }
+});
+
+// ── Open letter ────────────────────────────────
+const intro = document.getElementById('intro');
+const letterContainer = document.getElementById('letter-container');
+
+document.getElementById('openBtn').addEventListener('click', () => {
+  intro.classList.add('hidden');
+  letterContainer.classList.add('visible');
+  setTimeout(setupScrollReveal, 800);
+});
+
+// ── Wax seal – open scroll ─────────────────────
+let sealOpened = false;
+document.getElementById('waxSeal').addEventListener('click', () => {
+  if (sealOpened) return;
+  sealOpened = true;
+
+  const sealEl = document.getElementById('waxSeal');
+  sealEl.style.transform = 'scale(0)';
+  sealEl.style.opacity = '0';
+  sealEl.style.transition = 'all 0.5s ease';
+
+  setTimeout(() => {
+    document.getElementById('sealWrapper').style.display = 'none';
+    document.getElementById('letterPaper').style.display = 'block';
+    document.getElementById('scrollBottom').style.display = 'flex';
+    setupScrollReveal();
+  }, 500);
+});
+
+// ── Scroll reveal ──────────────────────────────
+let scrollSetup = false;
+function setupScrollReveal() {
+  if (scrollSetup) return;
+  scrollSetup = true;
+
+  const paragraphs = document.querySelectorAll('.letter-p');
+  const closing = document.getElementById('letterClosing');
+  const finalMsg = document.getElementById('finalMessage');
+  const progressBar = document.getElementById('progress');
+
+  const allEls = [...paragraphs, closing];
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        if (entry.target.classList.contains('letter-p')) {
+          entry.target.classList.add('revealed');
+        } else if (entry.target.id === 'letterClosing') {
+          const phrase = entry.target.querySelector('.closing-phrase');
+          const sig = entry.target.querySelector('.closing-signature');
+          if (phrase) phrase.classList.add('revealed');
+          if (sig) sig.classList.add('revealed');
+        }
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+  allEls.forEach(el => observer.observe(el));
+
+  // Final message observer
+  const finalObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) finalMsg.classList.add('revealed');
+    });
+  }, { threshold: 0.3 });
+  finalObserver.observe(finalMsg);
+
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? (scrollTop / docH) * 100 : 0;
+    progressBar.style.width = pct + '%';
+  });
+}
+</script>
+</body>
+</html>
